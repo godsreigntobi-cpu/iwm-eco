@@ -48,10 +48,16 @@ export class AuthService {
   async signIn(email: string, password: string): Promise<void> {
     const { data, error } = await this.requireClient().auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
-    this.user.set(data.session?.user ?? data.user); this.ready.set(true);
+    if (!data.session) throw new Error('Supabase did not return a session. Check your email confirmation settings and confirm the account before signing in.');
+    this.user.set(data.session.user); this.ready.set(true);
   }
   async register(email: string, password: string, name: string): Promise<boolean> {
-    const { data, error } = await this.requireClient().auth.signUp({ email, password, options: { data: { name } } });
+    const redirectTo = `${window.location.origin}/login?returnUrl=%2Fdashboard`;
+    const { data, error } = await this.requireClient().auth.signUp({
+      email: email.trim(),
+      password,
+      options: { data: { name }, emailRedirectTo: redirectTo }
+    });
     if (error) throw error;
     this.user.set(data.session?.user ?? null); this.ready.set(true);
     return data.session !== null;

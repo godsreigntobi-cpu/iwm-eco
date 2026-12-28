@@ -54,5 +54,8 @@ export class AppShellComponent {
   toggleMenu(): void { this.menuOpen.update(value => !value); }
   toggleMotion(): void { this.motionOn.update(value => !value); localStorage.setItem('iwm-angular-motion', this.motionOn() ? 'on' : 'off'); this.applyMotion(); }
   private applyMotion(): void { document.body.classList.toggle('motion-enabled', this.motionOn()); document.body.classList.toggle('motion-off', !this.motionOn()); }
-  async logout(): Promise<void> { await this.auth.signOut(); }
+  async logout(): Promise<void> {
+    await this.auth.signOut();
+    await this.router.navigate(['/login']);
+  }
 }
