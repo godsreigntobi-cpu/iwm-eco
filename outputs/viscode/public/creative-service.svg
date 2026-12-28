@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#112b42"/><stop offset="1" stop-color="#2878aa"/></linearGradient></defs>
+  <rect width="1200" height="700" fill="url(#g)"/><circle cx="600" cy="330" r="205" fill="#fff" opacity=".08"/><rect x="430" y="230" width="340" height="240" rx="28" fill="#e9f2f7"/><circle cx="600" cy="350" r="82" fill="#2c6e99"/><circle cx="600" cy="350" r="53" fill="#bdd8e7"/><rect x="490" y="190" width="95" height="45" rx="12" fill="#d2e5ee"/><path d="M0 560 220 470l190 90 190-120 190 120 190-150 220 150v140H0z" fill="#17334b" opacity=".8"/><text x="600" y="620" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20" letter-spacing="5">CREATIVE STUDIO</text>
+</svg>

@@ -1,47 +1,34 @@
-# IWM workspace
+# IWM Angular workspace
 
-This folder contains the IWM Phase 1 product prototype and a separate requirements map.
+The app now uses Angular standalone components and Angular Router. Angular 22 is configured with functional session and role guards, public login/register/password recovery routes, a centralized detail service, and Vercel deep-link fallback.
 
-The workspace uses a blue visual theme, responsive layouts, entrance and hover motion, a scrollable left navigation, a city aerial hero photo, and individual service photos for the creative marketplace. The greeting uses the saved profile username; edit it under **Settings → Username**. Photos and web fonts load from Unsplash and Google Fonts, so they need an internet connection. The layout keeps gradient fallbacks if images do not load.
+## Run and build
 
-The home workspace now opens with a cinematic blue-to-black aerial hero of Lagos and a working property search, following the master brief's opening-experience direction. Ambient image drift, a light sweep, and gentle card motion run by default; use **Motion** in the top bar to switch them off.
+Run `npm install`, then `npm start` for the Angular development server. `npm run build` writes Supabase browser runtime configuration from the build environment and produces the Vercel output in `dist/iwm/browser`.
 
-## Run it
+## Supabase configuration
 
-Open `index.html` in a browser, or serve this folder with any static file server. There are no package installs or build steps. `requirements-map.html` is the searchable supplementary requirements map.
+Vercel reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` during the build. The generated runtime config contains only the public anon key; do not place a Supabase secret or service-role key in either public variable. Supabase Auth restores the session before route guards decide whether to show protected pages. Roles are read from server-managed `app_metadata`; the backend must still enforce permissions with RLS and API policies.
 
-## Working flows
+Run [`supabase-bookings.sql`](supabase-bookings.sql) in Supabase SQL Editor to create the booking table and policies. Creative booking requests go through `@supabase/supabase-js` and are inserted directly into `public.bookings`. The app fetches booking detail and list data from Supabase; bookings remain private under the configured RLS policy.
 
-- Browse, search, filter, save, compare, inspect, and create property listings.
-- Create local draft listings that enter a verification queue.
-- Send property inquiries into a conversation, send messages, and view notifications.
-- Request creative bookings and create project briefs; review and approve project delivery.
-- Schedule appointments and create rental and maintenance records.
-- Add dated inspection notes, browse connected property history, and create a local passport view.
-- Submit non-binding offer records and update their demo negotiation state.
-- Add interaction reviews (they are not marked verified in this prototype), support requests, and inspect integration readiness.
-- View transparent sample property matching and location context; no AI or map provider is connected.
-- Review verification requests, update local review states, and export workspace JSON.
-- Edit local profile and regional display preferences.
+## Dynamic routes
 
-The seed includes residential, commercial, land, rental, and short-let examples. Search and comparison details include property type, location, price, size, rooms, amenities, condition, and verification state.
+- `/properties/:id`, `/services/:id`, `/creators/:id`, `/projects/:id`, `/bookings/:id`
+- `/events/:id`, `/offers/:id`, `/rentals/:id`, `/maintenance/:id`, `/inspections/:id`
+- Public detail routes: `/public/properties/:id` and `/public/creators/:id`
 
-## Data and production boundary
+Cards and related records use the shared `DetailService` to set the selected item before Angular Router navigation. Direct URLs and refresh resolve from the route parameter. Booking records are retrieved from Supabase; the property, creator, service, project, calendar, rental, offer and inspection records in this workspace are still sample data.
 
-The current app is a browser-only working prototype. It stores demo workspace records in `localStorage` on the current browser and device. Use the reset key `iwm-phase1-demo-v1` in browser storage to clear the demo. It does not have server-side authentication, role enforcement, shared multi-user storage, secure uploads, background processing, audit-grade admin logs, or a payment/escrow provider. The finance screen intentionally does not initiate payments or claim that demo records are real transactions.
+## Source files
 
-Those services are required by the master brief before handling real people, documents, credentials, listings, or funds. Credentials and provider integrations must be configured on a backend, never in browser JavaScript. Verification labels in this demo do not represent independent verification.
+- `src/app/app.routes.ts` — public, guarded, role-restricted, and dynamic detail routes.
+- `src/app/core/auth.service.ts` and `auth.guard.ts` — shared session restore, login state, and functional route guards.
+- `src/app/core/detail.service.ts` — centralized item lookup, selected detail state, cache, booking reads, and booking writes.
+- `src/app/pages/` — login, dashboard, collection, detail, and booking views.
+- `src/styles.css` — migrated IWM blue/black responsive visual system and motion.
+- `scripts/write-runtime-config.mjs` — writes public Supabase browser configuration at start/build time.
+- `supabase-bookings.sql` — booking table and row-level access policies.
+- `angular.json`, `vercel.json` — Angular build and Vercel deep-link configuration.
 
-## Files
-
-- `index.html` — IWM app shell.
-- `styles.css` — responsive visual system and layouts.
-- `home.css` — cinematic landing hero.
-- `motion.css` — ambient movement and the motion toggle.
-- `aerial-city.svg` — offline top-down Lagos fallback image if the aerial photo cannot load.
-- `app.js` — screens, interactions, sample data, and local persistence.
-- `requirements-map.html` — searchable implementation map built from the supplementary brief.
-
-## Roadmap alignment
-
-This app implements the master brief's Phase 1 user experience as a connected prototype. Phase 2 and Phase 3 require additional services and verified business rules, particularly maps/geocoding, document and media storage, identity checks, payment and escrow, AI providers, analytics, monitoring, recovery, and enterprise APIs. The original master brief remains the complete acceptance source.
+The previous vanilla Vite source remains in the folder as a reference while the Angular app is developed. Vercel builds the Angular `src/` app.
