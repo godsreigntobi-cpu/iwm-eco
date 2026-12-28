@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, childAuthGuard } from './core/auth.guard';
+import { childAuthGuard } from './core/auth.guard';
 import { AppShellComponent } from './layout/app-shell.component';
 import { AuthPageComponent } from './pages/auth-page.component';
 import { CollectionComponent } from './pages/collection.component';
@@ -18,7 +18,7 @@ export const routes: Routes = [
   { path: 'public/properties/:id', component: DetailComponent, data: { entity: 'property', public: true } },
   { path: 'public/creators/:id', component: DetailComponent, data: { entity: 'creator', public: true } },
   {
-    path: '', component: AppShellComponent, canActivate: [authGuard], canActivateChild: [childAuthGuard],
+    path: '', component: AppShellComponent, canActivateChild: [childAuthGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: DashboardComponent, title: 'IWM · Overview' },

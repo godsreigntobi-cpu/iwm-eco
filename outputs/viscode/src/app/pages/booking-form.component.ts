@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { AuthActionService } from '../core/auth-action.service';
 import { DetailRecord, DetailService } from '../core/detail.service';
 
 @Component({
@@ -28,6 +29,8 @@ import { DetailRecord, DetailService } from '../core/detail.service';
 })
 export class BookingFormComponent {
   private readonly auth = inject(AuthService);
+  private readonly authActions = inject(AuthActionService);
+  private readonly router = inject(Router);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly success = signal(false);
@@ -47,11 +50,13 @@ export class BookingFormComponent {
     this.service = this.details.list('service').find(item => item.id === id) || null;
   }
   async submit(): Promise<void> {
+    if (!await this.authActions.requireSession(this.router.url, 'register')) return;
     if (!this.service || this.form.invalid) return;
     this.busy.set(true); this.error.set(''); this.success.set(false);
     const value = this.form.getRawValue();
     try {
-      await this.details.createBooking({ serviceId: this.service.id, serviceTitle: String(this.service.title), propertyId: value.propertyId, date: value.date, brief: value.brief, name: value.name, email: value.email });
+      const created = await this.details.createBooking({ serviceId: this.service.id, serviceTitle: String(this.service.title), propertyId: value.propertyId, date: value.date, brief: value.brief, name: value.name, email: value.email });
+      if (!created) return;
       this.success.set(true); this.form.controls.brief.reset('');
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'Your booking could not be submitted. Please try again.'); }
     finally { this.busy.set(false); }

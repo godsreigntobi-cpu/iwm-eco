@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthActionService } from './auth-action.service';
+import { AuthService } from './auth.service';
 import { SupabaseService } from './supabase.service';
 
 export type EntityKind = 'property' | 'creator' | 'service' | 'project' | 'booking' | 'event' | 'offer' | 'rental' | 'maintenance' | 'inspection';
@@ -37,7 +39,7 @@ export class DetailService {
   readonly selected = signal<DetailState>({ kind: null, id: null, item: null, status: 'idle' });
   private readonly cache = new Map<string, DetailRecord | null>();
   private selectionSequence = 0;
-  constructor(private readonly supabase: SupabaseService, private readonly router: Router) {}
+  constructor(private readonly supabase: SupabaseService, private readonly router: Router, private readonly authActions: AuthActionService, private readonly auth: AuthService) {}
 
   list(kind: EntityKind): DetailRecord[] {
     const sources: Partial<Record<EntityKind, DetailRecord[]>> = {
@@ -62,6 +64,7 @@ export class DetailService {
     try {
       let item: DetailRecord | null = null;
       if (kind === 'booking') {
+        if (!this.auth.authenticated()) throw new Error('Sign in to view this booking.');
         const client = this.supabase.client;
         if (!client) throw new Error('Booking details are not configured for this deployment.');
         const { data, error } = await client.from('bookings').select('*').eq('id', id).maybeSingle();
@@ -70,8 +73,11 @@ export class DetailService {
       } else item = this.findLocal(kind, id);
       this.cache.set(key, item);
       if (sequence === this.selectionSequence) this.selected.set({ kind, id, item, status: item ? 'ready' : 'empty' });
-    } catch {
-      if (sequence === this.selectionSequence) this.selected.set({ kind, id, item: null, status: 'error', message: 'This record could not be loaded or is not available to your account.' });
+    } catch (error) {
+      const message = error instanceof Error && error.message === 'Sign in to view this booking.'
+        ? error.message
+        : 'This record could not be loaded or is not available to your account.';
+      if (sequence === this.selectionSequence) this.selected.set({ kind, id, item: null, status: 'error', message });
     }
     return this.selected();
   }
@@ -81,18 +87,22 @@ export class DetailService {
     if (local) { this.cache.set(`${kind}:${id}`, local); this.selected.set({ kind, id, item: local, status: 'ready' }); }
     void this.router.navigate([`/${this.collection(kind)}`, id]);
   }
-  async createBooking(input: { serviceId: string; serviceTitle: string; propertyId: string; date: string; brief: string; name: string; email: string }): Promise<void> {
+  async createBooking(input: { serviceId: string; serviceTitle: string; propertyId: string; date: string; brief: string; name: string; email: string }): Promise<boolean> {
+    if (!await this.authActions.requireSession(this.router.url, 'register')) return false;
     const client = this.supabase.client;
     if (!client) throw new Error('Supabase is not configured for this deployment.');
     const { data: { user } } = await client.auth.getUser();
+    if (!user) throw new Error('Your session expired. Sign in again to submit this booking.');
     const { error } = await client.from('bookings').insert([{
       service_id: input.serviceId, service_title: input.serviceTitle, property_id: input.propertyId,
       preferred_date: input.date, brief: input.brief.trim(), requester_name: input.name.trim(),
       requester_email: input.email.trim(), requester_id: user?.id ?? null
     }]);
     if (error) throw new Error(`Your booking could not be submitted. ${error.message}`);
+    return true;
   }
   async listBookings(): Promise<DetailRecord[]> {
+    if (!await this.authActions.requireSession(this.router.url, 'login')) return [];
     const client = this.supabase.client;
     if (!client) throw new Error('Supabase is not configured for this deployment.');
     const { data, error } = await client.from('bookings').select('id,service_title,property_id,preferred_date,status,created_at').order('created_at', { ascending: false });

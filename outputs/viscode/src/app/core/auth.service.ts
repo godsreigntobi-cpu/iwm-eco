@@ -51,19 +51,22 @@ export class AuthService {
     if (!data.session) throw new Error('Supabase did not return a session. Check your email confirmation settings and confirm the account before signing in.');
     this.user.set(data.session.user); this.ready.set(true);
   }
-  async register(email: string, password: string, name: string): Promise<boolean> {
-    const redirectTo = `${window.location.origin}/login?returnUrl=%2Fdashboard`;
+  async register(email: string, password: string, name: string, returnUrl = '/dashboard'): Promise<boolean> {
+    const confirmation = new URL('/login', window.location.origin);
+    confirmation.searchParams.set('returnUrl', this.safeReturnUrl(returnUrl));
     const { data, error } = await this.requireClient().auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { name }, emailRedirectTo: redirectTo }
+      options: { data: { name }, emailRedirectTo: confirmation.toString() }
     });
     if (error) throw error;
     this.user.set(data.session?.user ?? null); this.ready.set(true);
     return data.session !== null;
   }
-  async requestPasswordReset(email: string): Promise<void> {
-    const { error } = await this.requireClient().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+  async requestPasswordReset(email: string, returnUrl = '/dashboard'): Promise<void> {
+    const reset = new URL('/reset-password', window.location.origin);
+    reset.searchParams.set('returnUrl', this.safeReturnUrl(returnUrl));
+    const { error } = await this.requireClient().auth.resetPasswordForEmail(email.trim(), { redirectTo: reset.toString() });
     if (error) throw error;
   }
   async updatePassword(password: string): Promise<void> {
@@ -80,5 +83,9 @@ export class AuthService {
   private requireClient() {
     if (!this.supabase.client) throw new Error('Supabase is not configured for this deployment.');
     return this.supabase.client;
+  }
+  private safeReturnUrl(value: string): string {
+    if (!value.startsWith('/') || value.startsWith('//') || /^\/(?:login|register|forgot-password|reset-password)(?:[/?#]|$)/.test(value)) return '/dashboard';
+    return value;
   }
 }

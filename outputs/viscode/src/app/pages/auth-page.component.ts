@@ -23,9 +23,9 @@ type AuthMode = 'login' | 'register' | 'reset' | 'update';
           <button class="btn btn-primary auth-submit" type="submit" [disabled]="form.invalid || busy()">{{ busy() ? 'Please wait…' : mode() === 'login' ? 'Sign in' : mode() === 'register' ? 'Create account' : mode() === 'update' ? 'Save new password' : 'Send reset link' }}</button>
         </form>
         <div class="auth-links">
-          @if (mode() === 'login') { <a routerLink="/forgot-password">Forgot password?</a><span>New to IWM? <a routerLink="/register">Create an account</a></span> }
-          @if (mode() === 'register') { <span>Already registered? <a routerLink="/login">Sign in</a></span> }
-          @if (mode() === 'reset' || mode() === 'update') { <a routerLink="/login">Return to sign in</a> }
+          @if (mode() === 'login') { <a routerLink="/forgot-password" [queryParams]="route.snapshot.queryParams">Forgot password?</a><span>New to IWM? <a routerLink="/register" [queryParams]="route.snapshot.queryParams">Create an account</a></span> }
+          @if (mode() === 'register') { <span>Already registered? <a routerLink="/login" [queryParams]="route.snapshot.queryParams">Sign in</a></span> }
+          @if (mode() === 'reset' || mode() === 'update') { <a routerLink="/login" [queryParams]="route.snapshot.queryParams">Return to sign in</a> }
         </div>
       </section>
     </main>
@@ -52,8 +52,7 @@ export class AuthPageComponent {
       if (mode === 'login' || mode === 'register') {
         void this.auth.restoreSession().then(() => {
           if (this.auth.authenticated()) {
-            const requested = this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard';
-            void this.router.navigateByUrl(requested.startsWith('/') && !requested.startsWith('//') ? requested : '/dashboard');
+            void this.router.navigateByUrl(this.returnDestination());
           }
         });
       }
@@ -63,16 +62,19 @@ export class AuthPageComponent {
     this.error.set(''); this.message.set(''); this.busy.set(true);
     const { name, email, password } = this.form.getRawValue();
     try {
-      if (this.mode() === 'reset') { await this.auth.requestPasswordReset(email); this.message.set('If an account exists for this address, a reset link has been sent.'); return; }
-      if (this.mode() === 'update') { await this.auth.updatePassword(password); this.message.set('Password updated. Opening your workspace…'); await this.router.navigate(['/dashboard']); return; }
+      if (this.mode() === 'reset') { await this.auth.requestPasswordReset(email, this.returnDestination()); this.message.set('If an account exists for this address, a reset link has been sent.'); return; }
+      if (this.mode() === 'update') { await this.auth.updatePassword(password); this.message.set('Password updated. Opening your workspace…'); await this.router.navigateByUrl(this.returnDestination()); return; }
       if (this.mode() === 'register') {
-        const signedIn = await this.auth.register(email, password, name);
-        if (!signedIn) { this.message.set('Check your email to confirm your account, then sign in.'); return; }
+        const signedIn = await this.auth.register(email, password, name, this.returnDestination());
+        if (!signedIn) { this.message.set('Check your email to confirm your account. You’ll return to where you left off after confirmation.'); return; }
       } else await this.auth.signIn(email, password);
-      const requested = this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard';
-      const returnUrl = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/dashboard';
-      await this.router.navigateByUrl(returnUrl);
+      await this.router.navigateByUrl(this.returnDestination());
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'Sign-in failed. Please try again.'); }
     finally { this.busy.set(false); }
+  }
+  private returnDestination(): string {
+    const requested = this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard';
+    if (!requested.startsWith('/') || requested.startsWith('//') || /^\/(?:login|register|forgot-password|reset-password)(?:[/?#]|$)/.test(requested)) return '/dashboard';
+    return requested;
   }
 }

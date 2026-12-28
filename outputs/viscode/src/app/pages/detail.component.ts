@@ -1,8 +1,10 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { UpperCasePipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DetailRecord, DetailService, EntityKind } from '../core/detail.service';
+import { AuthActionService } from '../core/auth-action.service';
+import { AuthService } from '../core/auth.service';
 
 @Component({
   standalone: true, imports: [RouterLink, UpperCasePipe],
@@ -10,7 +12,7 @@ import { DetailRecord, DetailService, EntityKind } from '../core/detail.service'
     @if (state().status === 'loading') { <section class="page-head"><div><div class="page-kicker">DETAIL VIEW</div><h1>Loading record…</h1><p>Retrieving the selected item.</p></div></section><div class="detail-loading" role="status">Loading detail…</div> }
     @else if (state().status === 'error' || state().status === 'empty' || !item()) {
       <section class="page-head"><div><div class="page-kicker">DETAIL VIEW</div><h1>{{ label() }} unavailable</h1><p>This record may have moved, is unavailable, or you may not have access.</p></div><div class="head-actions"><a class="btn" [routerLink]="backPath()">← Back</a></div></section>
-      <div class="empty-state detail-unavailable"><strong>{{ state().message || 'No record found for this link.' }}</strong><p>Check the address or return to the related workspace.</p></div>
+      <div class="empty-state detail-unavailable"><strong>{{ state().message || 'No record found for this link.' }}</strong><p>Check the address or return to the related workspace.</p>@if (kind() === 'booking' && !auth.authenticated()) { <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: router.url }">Sign in to view</a> }</div>
     }
     @else {
       <section class="page-head"><div><div class="page-kicker">{{ label() | uppercase }}</div><h1>{{ title() }}</h1><p>{{ subtitle() }}</p></div><div class="head-actions"><a class="btn" [routerLink]="backPath()">← Back to {{ backLabel() }}</a></div></section>
@@ -48,6 +50,9 @@ export class DetailComponent {
   readonly services = computed(() => ((this.item()?.['services'] as DetailRecord[] | undefined) || []));
   readonly entries = computed(() => Object.entries(this.item() || {}).filter(([key, v]) => key !== 'id' && typeof v !== 'object').map(([key, v]) => [key.replaceAll('_', ' '), String(v)] as [string, string]));
   private readonly destroyRef = inject(DestroyRef);
+  private readonly authActions = inject(AuthActionService);
+  private readonly router = inject(Router);
+  readonly auth = inject(AuthService);
   constructor(private readonly route: ActivatedRoute, readonly details: DetailService) {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const kind = this.route.snapshot.data['entity'] as EntityKind;
@@ -66,5 +71,8 @@ export class DetailComponent {
   openCreator(): void { const service = this.item(); const creator = String(service?.['creator'] || ''); const record = this.details.list('creator').find(item => item.name === creator); if (record) this.details.open('creator', record.id); }
   openProperty(id: string): void { if (id) this.details.open('property', id); }
   fallback(event: Event, source = '/property-fallback.svg'): void { (event.target as HTMLImageElement).src = source; }
-  async copyLink(): Promise<void> { await navigator.clipboard.writeText(location.href); }
+  async copyLink(): Promise<void> {
+    if (!await this.authActions.requireSession(this.router.url, 'register')) return;
+    await navigator.clipboard.writeText(location.href);
+  }
 }

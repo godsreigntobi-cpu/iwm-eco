@@ -1,13 +1,17 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DetailRecord, DetailService, EntityKind } from '../core/detail.service';
+import { AuthService } from '../core/auth.service';
 
 @Component({
   standalone: true,
+  imports: [RouterLink],
   template: `
     <section class="page-head"><div><div class="page-kicker">IWM WORKSPACE</div><h1>{{ title() }}</h1><p>Open an item to see its detail view. Routes are shareable and restore on refresh.</p></div></section>
     @if (kind() === 'service' || kind() === 'property') { <div class="filters"><input class="filter-input" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Search records…"><span class="muted">{{ filtered().length }} results</span></div> }
+    @if (kind() === 'booking' && !auth.authenticated()) { <div class="empty-state">Sign in to view your booking requests. <a routerLink="/login" [queryParams]="{ returnUrl: '/bookings' }">Sign in</a></div> }
+    @else {
     @if (loading()) { <div class="detail-loading" role="status">Loading records…</div> }
     @if (error()) { <div class="empty-state" role="alert">{{ error() }}</div> }
     @if (!loading() && !error() && filtered().length === 0) { <div class="empty-state">No records are available in this workspace yet.</div> }
@@ -21,6 +25,7 @@ import { DetailRecord, DetailService, EntityKind } from '../core/detail.service'
         }
       </div>
     }
+    }
   `
 })
 export class CollectionComponent {
@@ -32,11 +37,14 @@ export class CollectionComponent {
   readonly query = signal('');
   readonly filtered = computed(() => this.records().filter(item => `${item.title || item.name || ''} ${item['city'] || ''} ${item['category'] || ''} ${item['service_title'] || ''}`.toLowerCase().includes(this.query().toLowerCase())));
   private readonly destroyRef = inject(DestroyRef);
-  constructor(private readonly route: ActivatedRoute, private readonly details: DetailService) {
+  constructor(private readonly route: ActivatedRoute, private readonly details: DetailService, readonly auth: AuthService) {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => { void this.load(data['entity'] as EntityKind, String(data['title'] || 'Workspace')); });
   }
   async load(kind: EntityKind, title: string): Promise<void> {
     this.kind.set(kind); this.title.set(title); this.loading.set(true); this.error.set(''); this.query.set('');
+    if (kind === 'booking' && !this.auth.authenticated()) {
+      this.records.set([]); this.loading.set(false); return;
+    }
     try { this.records.set(kind === 'booking' ? await this.details.listBookings() : this.details.list(kind)); }
     catch { this.error.set('Records could not be loaded. Sign in with an authorized account or try again later.'); }
     finally { this.loading.set(false); }
