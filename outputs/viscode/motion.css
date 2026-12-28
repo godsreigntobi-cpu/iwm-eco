@@ -1,0 +1,51 @@
+/* Ambient motion is opt-in per browser. The user asked for this to be on by default. */
+.motion-toggle{height:30px;display:flex;align-items:center;gap:7px;padding:0 9px;border:1px solid #d7e0e7;background:#fff;border-radius:20px;color:#52616b;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap}
+.motion-toggle i{width:8px;height:8px;border-radius:50%;background:#9aa5ad;transition:background .2s,box-shadow .2s}
+.motion-toggle.is-on{color:#185d94;border-color:#b9d2e5;background:#f0f7fc}.motion-toggle.is-on i{background:#3b91d0;box-shadow:0 0 0 4px #3b91d025}
+.hero-photo-credit{font-size:8px;color:#bfcede;letter-spacing:.03em;opacity:.82}
+body.motion-enabled .hero-cinematic .hero-photo img{animation:hero-pan 13s cubic-bezier(.45,.05,.55,.95) infinite alternate!important}
+body.motion-enabled .hero-cinematic .hero-photo:after{animation:hero-sweep 8s ease-in-out 1.1s infinite!important}
+body.motion-enabled .hero-cinematic .hero-copy{animation:hero-copy-rise 1s cubic-bezier(.2,.75,.25,1) both!important}
+body.motion-enabled .hero-cinematic .hero-copy h2{animation:hero-heading-in 1s .1s cubic-bezier(.2,.75,.25,1) both!important}
+body.motion-enabled .hero-search{animation:hero-search-in .8s .3s cubic-bezier(.2,.75,.25,1) both!important}
+body.motion-enabled .hero-proof{animation:hero-copy-rise .75s .45s cubic-bezier(.2,.75,.25,1) both!important}
+body.motion-enabled .hero-aside{animation:hero-copy-rise .95s .16s cubic-bezier(.2,.75,.25,1) both!important}
+body.motion-enabled .hero-bottom-glow{animation:hero-glow 4s ease-in-out infinite alternate!important}
+body.motion-enabled .hero-scroll i:after{animation:scroll-cue 1.7s ease-in-out infinite!important}
+body.motion-enabled .content>*{animation:page-rise .65s cubic-bezier(.2,.7,.25,1) both!important}
+body.motion-enabled .content>*:nth-child(2){animation-delay:.07s!important}body.motion-enabled .content>*:nth-child(3){animation-delay:.14s!important}body.motion-enabled .content>*:nth-child(4){animation-delay:.21s!important}
+body.motion-enabled .stat-card{animation:stat-breathe 7s ease-in-out infinite alternate}body.motion-enabled .stat-card:nth-child(2){animation-delay:-1.8s}body.motion-enabled .stat-card:nth-child(3){animation-delay:-3.6s}body.motion-enabled .stat-card:nth-child(4){animation-delay:-5.1s}
+@keyframes stat-breathe{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+body.motion-off .content>*,body.motion-off .hero-cinematic .hero-photo img,body.motion-off .hero-cinematic .hero-photo:after,body.motion-off .hero-cinematic .hero-copy,body.motion-off .hero-cinematic .hero-copy h2,body.motion-off .hero-search,body.motion-off .hero-proof,body.motion-off .hero-aside,body.motion-off .hero-bottom-glow,body.motion-off .hero-scroll i:after,body.motion-off .stat-card{animation:none!important;transform:none!important;filter:none!important}
+@media(max-width:760px){.motion-toggle{height:28px;padding:0 7px;font-size:8px}.hero-photo-credit{font-size:7px}}
+.app-shell{position:relative;z-index:1}
+.ambient-field{position:fixed;inset:-32%;z-index:0;pointer-events:none;opacity:.43;filter:blur(58px);background:radial-gradient(ellipse at 24% 25%,rgba(55,143,205,.2),transparent 28%),radial-gradient(ellipse at 74% 68%,rgba(83,116,171,.13),transparent 27%),radial-gradient(ellipse at 58% 16%,rgba(115,185,226,.09),transparent 24%)}
+body.motion-enabled .ambient-field{animation:ambient-cloud 26s ease-in-out infinite alternate}
+body.motion-off .ambient-field{opacity:.12;animation:none!important}
+body.motion-enabled .panel,body.motion-enabled .calendar-card,body.motion-enabled .settings-content,body.motion-enabled .property-row,body.motion-enabled .listing-card,body.motion-enabled .service-card,body.motion-enabled .quick-link{animation:surface-glide 11s ease-in-out infinite alternate}
+body.motion-enabled .panel:nth-child(2n),body.motion-enabled .property-row:nth-child(2n){animation-delay:-3.5s}
+body.motion-enabled .panel:nth-child(3n),body.motion-enabled .property-row:nth-child(3n){animation-delay:-6s}
+@keyframes ambient-cloud{from{transform:translate3d(-2.5%,-1.5%,0) scale(1)}to{transform:translate3d(2.8%,1.5%,0) scale(1.06)}}
+@keyframes surface-glide{from{translate:0 1px}to{translate:0 -2px}}
+body.motion-off .panel,body.motion-off .calendar-card,body.motion-off .settings-content,body.motion-off .property-row,body.motion-off .listing-card,body.motion-off .service-card,body.motion-off .quick-link{animation:none!important;translate:none!important}
+body.motion-enabled .hero-cinematic .hero-photo{z-index:0}
+@media(prefers-reduced-motion:reduce){body.motion-enabled .ambient-field{animation:ambient-cloud 26s ease-in-out infinite alternate!important}body.motion-enabled .panel,body.motion-enabled .calendar-card,body.motion-enabled .settings-content,body.motion-enabled .property-row,body.motion-enabled .listing-card,body.motion-enabled .service-card,body.motion-enabled .quick-link{animation:surface-glide 11s ease-in-out infinite alternate!important}}
+/* Image layers and persistent, low amplitude motion. */
+.property-thumb,.listing-media{position:relative;overflow:hidden;background:#d8e4e9}
+.property-thumb img,.listing-media img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;z-index:0}
+.property-thumb:before,.property-thumb:after,.listing-media:before,.listing-media:after{display:none!important}
+.listing-media .status-pill,.listing-media .save-btn{position:absolute;z-index:2}
+body.motion-enabled .sidebar{background-image:linear-gradient(145deg,#10253a,#153755 55%,#10253a);background-size:180% 180%;animation:sidebar-tide 14s ease-in-out infinite alternate}
+body.motion-enabled .hero-photo img,body.motion-enabled .service-photo img,body.motion-enabled .listing-media img{animation:photo-drift 18s ease-in-out infinite alternate!important}
+body.motion-off .sidebar,body.motion-off .hero-photo img,body.motion-off .service-photo img,body.motion-off .listing-media img{animation:none!important}
+@keyframes sidebar-tide{from{background-position:0% 0%}to{background-position:100% 100%}}
+@keyframes photo-drift{from{transform:scale(1.015)}to{transform:scale(1.075) translate3d(-.5%,.4%,0)}}
+body.motion-enabled .panel,body.motion-enabled .calendar-card,body.motion-enabled .settings-content,body.motion-enabled .property-row,body.motion-enabled .listing-card,body.motion-enabled .service-card,body.motion-enabled .quick-link{animation-duration:8s}
+/* Make the autonomous movement easy to see while keeping the pace calm. */
+body.motion-enabled .hero-cinematic:before{transform-origin:center;animation:hero-orbit 9s ease-in-out infinite alternate!important}
+body.motion-enabled .ambient-field{opacity:.62;background-size:140% 140%;animation:ambient-cloud 16s ease-in-out infinite alternate!important}
+body.motion-enabled .panel,body.motion-enabled .calendar-card,body.motion-enabled .settings-content,body.motion-enabled .property-row,body.motion-enabled .listing-card,body.motion-enabled .service-card,body.motion-enabled .quick-link{animation:surface-glide 7s ease-in-out infinite alternate!important}
+body.motion-enabled .panel:nth-child(2n),body.motion-enabled .listing-card:nth-child(2n),body.motion-enabled .service-card:nth-child(2n){animation-delay:-3.5s!important}
+body.motion-off .hero-cinematic:before{animation:none!important}
+@keyframes hero-orbit{from{transform:translate3d(-5px,3px,0) scale(.94);opacity:.46}to{transform:translate3d(8px,-4px,0) scale(1.08);opacity:.9}}
+@keyframes surface-glide{from{translate:0 2px}to{translate:0 -5px}}
