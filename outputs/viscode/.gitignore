@@ -5,4 +5,4 @@ dist/
 !.env.example
 .angular/
 .vercel/
-public/runtime-config.js
+src/app/core/supabase-config.generated.ts

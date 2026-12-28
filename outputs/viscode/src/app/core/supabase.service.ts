@@ -1,17 +1,13 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-
-declare global {
-  interface Window { __IWM_CONFIG__?: { supabaseUrl?: string; supabaseAnonKey?: string } }
-}
+import { SUPABASE_CONFIG } from './supabase-config.generated';
 
 @Injectable({ providedIn: 'root' })
 export class SupabaseService {
   readonly client: SupabaseClient | null;
   constructor() {
-    const config = window.__IWM_CONFIG__;
-    this.client = config?.supabaseUrl && config.supabaseAnonKey
-      ? createClient(config.supabaseUrl, config.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+    this.client = SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey
+      ? createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
       : null;
   }
 }

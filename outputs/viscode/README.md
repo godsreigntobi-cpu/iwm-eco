@@ -4,11 +4,18 @@ The app now uses Angular standalone components and Angular Router. Angular 22 is
 
 ## Run and build
 
-Run `npm install`, then `npm start` for the Angular development server. `npm run build` writes Supabase browser runtime configuration from the build environment and produces the Vercel output in `dist/iwm/browser`.
+Run `npm install`, then `npm start` for the Angular development server. `npm run build` reads the Supabase environment variables and produces the Vercel output in `dist/iwm/browser`.
 
 ## Supabase configuration
 
-Vercel reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` during the build. The generated runtime config contains only the public anon key; do not place a Supabase secret or service-role key in either public variable. Supabase Auth restores the session before route guards decide whether to show protected pages. Roles are read from server-managed `app_metadata`; the backend must still enforce permissions with RLS and API policies.
+Set these exact Vercel environment variable names for the **Production** environment:
+
+- `NEXT_PUBLIC_SUPABASE_URL` — your project URL, such as `https://<project-ref>.supabase.co`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — the project's anon or publishable key
+
+Both values are embedded into a generated Angular config at build time. Vercel builds now fail with the missing variable name if either value is absent, instead of deploying an app that silently has no Supabase client. Only the public anon/publishable key belongs here; never use a service-role or secret key. After adding or changing either variable, redeploy the latest commit to **Production** so the new build receives the values. Supabase Auth restores the session before route guards decide whether to show protected pages. Roles are read from server-managed `app_metadata`; the backend must still enforce permissions with RLS and API policies.
+
+To verify after redeploying, open the latest **Production** deployment's build log and confirm the Angular build succeeds. Visit `/login`, sign in with a real Supabase Auth user, and confirm the protected dashboard opens after refresh. A missing variable now fails the Vercel build with its exact name; an auth error after a successful build points to the Supabase URL/key value, Auth user, or Supabase Auth settings.
 
 Run [`supabase-bookings.sql`](supabase-bookings.sql) in Supabase SQL Editor to create the booking table and policies. Creative booking requests go through `@supabase/supabase-js` and are inserted directly into `public.bookings`. The app fetches booking detail and list data from Supabase; bookings remain private under the configured RLS policy.
 
@@ -27,7 +34,7 @@ Cards and related records use the shared `DetailService` to set the selected ite
 - `src/app/core/detail.service.ts` — centralized item lookup, selected detail state, cache, booking reads, and booking writes.
 - `src/app/pages/` — login, dashboard, collection, detail, and booking views.
 - `src/styles.css` — migrated IWM blue/black responsive visual system and motion.
-- `scripts/write-runtime-config.mjs` — writes public Supabase browser configuration at start/build time.
+- `scripts/generate-supabase-config.mjs` — generates the Angular Supabase config from the two required environment variables.
 - `supabase-bookings.sql` — booking table and row-level access policies.
 - `angular.json`, `vercel.json` — Angular build and Vercel deep-link configuration.
 
