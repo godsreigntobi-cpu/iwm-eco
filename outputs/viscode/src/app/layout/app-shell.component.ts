@@ -7,7 +7,7 @@ import { AuthService } from '../core/auth.service';
   template: `
     <div class="app-shell">
       <aside class="sidebar" [class.open]="menuOpen()">
-        <a class="brand" routerLink="/dashboard"><span class="brand-mark">⌂</span><span>IWM<small>PROPERTY WORKSPACE</small></span></a>
+        <a class="brand" routerLink="/dashboard"><span class="brand-mark">⌂</span><span>IWM<small>The Architecture Of Unwavering Trust</small></span></a>
         <div class="workspace-label">WORKSPACE</div>
         <nav class="main-nav">
           <a class="nav-link" routerLink="/dashboard" routerLinkActive="active"><span class="nav-icon">⌂</span>Overview</a>

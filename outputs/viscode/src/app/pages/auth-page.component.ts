@@ -10,7 +10,7 @@ type AuthMode = 'login' | 'register' | 'reset' | 'update';
   template: `
     <main class="auth-page">
       <section class="auth-card">
-        <a class="brand auth-brand" routerLink="/welcome"><span class="brand-mark">⌂</span><span>IWM<small>PROPERTY WORKSPACE</small></span></a>
+        <a class="brand auth-brand" routerLink="/welcome"><span class="brand-mark">⌂</span><span>IWM<small>The Architecture Of Unwavering Trust</small></span></a>
         <div class="page-kicker">SECURE ACCOUNT</div>
         <h1>{{ mode() === 'login' ? 'Welcome back' : mode() === 'register' ? 'Create your account' : mode() === 'update' ? 'Choose a new password' : 'Reset your password' }}</h1>
         <p class="auth-lede">{{ mode() === 'login' ? 'Sign in to access your IWM workspace.' : mode() === 'register' ? 'Create an account to get started with IWM.' : mode() === 'update' ? 'Choose a new password for your IWM account.' : 'We will email you a secure password reset link.' }}</p>
