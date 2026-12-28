@@ -11,9 +11,9 @@ Run `npm install`, then `npm start` for the Angular development server. `npm run
 Set these exact Vercel environment variable names for the **Production** environment:
 
 - `NEXT_PUBLIC_SUPABASE_URL` — your project URL, such as `https://<project-ref>.supabase.co`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — the project's anon or publishable key
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the project's publishable key. Existing projects can use `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead.
 
-Both values are embedded into a generated Angular config at build time. Vercel builds now fail with the missing variable name if either value is absent, instead of deploying an app that silently has no Supabase client. Only the public anon/publishable key belongs here; never use a service-role or secret key. After adding or changing either variable, redeploy the latest commit to **Production** so the new build receives the values. Supabase Auth restores the session before route guards decide whether to show protected pages. Roles are read from server-managed `app_metadata`; the backend must still enforce permissions with RLS and API policies.
+The URL and publishable key are embedded into a generated Angular config at build time. Vercel builds now fail with the missing variable name if either value is absent, instead of deploying an app that silently has no Supabase client. Only the public publishable/anon key belongs here; never use a service-role or secret key. After adding or changing either variable, redeploy the latest commit to **Production** so the new build receives the values. Supabase Auth restores the session before route guards decide whether to show protected pages. Roles are read from server-managed `app_metadata`; the backend must still enforce permissions with RLS and API policies.
 
 To verify after redeploying, open the latest **Production** deployment's build log and confirm the Angular build succeeds. Visit `/login`, sign in with a real Supabase Auth user, and confirm the protected dashboard opens after refresh. A missing variable now fails the Vercel build with its exact name; an auth error after a successful build points to the Supabase URL/key value, Auth user, or Supabase Auth settings.
 
